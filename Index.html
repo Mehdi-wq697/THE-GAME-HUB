@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="mainHtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">THE GAME HUB | المحرك الذكي</title>
+    <style>
+        /* كود التنسيق (الألوان والنيون) */
+        body { margin: 0; padding: 0; background-color: #000; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; user-select: none; }
+        .search-card { background: #0d1117; padding: 25px; border-radius: 25px; border: 2px solid #00ffcc; width: 100%; max-width: 700px; text-align: center; box-shadow: 0 0 30px rgba(0, 255, 204, 0.15); position: relative; }
+        .lang-switcher { position: absolute; top: 15px; left: 15px; display: flex; gap: 5px; }
+        .lang-btn { background: #1a1f26; color: #00ffcc; border: 1px solid #30363d; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.7rem; }
+        h1 { color: #00ffcc; font-size: 2rem; margin-bottom: 20px; text-shadow: 0 0 10px #00ffcc; letter-spacing: 2px; }
+        .section-title { font-size: 0.9rem; color: #00ffcc; margin: 15px 0 10px; display: block; font-weight: bold; text-align: inherit; border-right: 3px solid #00ffcc; padding-right: 10px; }
+        html[dir="ltr"] .section-title { border-right: none; border-left: 3px solid #00ffcc; padding-left: 10px; text-align: left; }
+        .site-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .site-btn { background: #1a1f26; color: #8b949e; border: 1px solid #30363d; padding: 12px 5px; border-radius: 12px; cursor: pointer; font-size: 0.85rem; transition: 0.3s; font-weight: bold; }
+        .site-btn.active { background: #00ffcc; color: #000; border-color: #00ffcc; box-shadow: 0 0 15px rgba(0, 255, 204, 0.4); }
+        .input-box { width: 100%; padding: 18px; border-radius: 15px; border: 2px solid #30363d; background: #000; color: #fff; font-size: 1.1rem; box-sizing: border-box; text-align: center; outline: none; margin: 25px 0; }
+        .search-btn { background: #00ffcc; color: #000; border: none; padding: 18px; width: 100%; border-radius: 15px; font-size: 1.3rem; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="search-card">
+        <div class="lang-switcher">
+            <button class="lang-btn" onclick="setLanguage('ar')">العربية</button>
+            <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn" onclick="setLanguage('fr')">FR</button>
+        </div>
+        <h1 id="mainLogo">THE GAME HUB</h1>
+        <span class="section-title" id="titleMobile">ألعاب وتطبيقات الهاتف (Android)</span>
+        <div class="site-grid">
+            <button class="site-btn" onclick="selectSite('apkmirror', this)">APK Mirror</button>
+            <button class="site-btn" onclick="selectSite('rexdl', this)">Rexdl</button>
+            <button class="site-btn" onclick="selectSite('uptodown', this)">Uptodown</button>
+        </div>
+        <span class="section-title" id="titlePC">ألعاب الكمبيوتر (نسخ مكركة)</span>
+        <div class="site-grid">
+            <button class="site-btn active" onclick="selectSite('wifi', this)">WiFi4Games</button>
+            <button class="site-btn" onclick="selectSite('fitgirl', this)">FitGirl</button>
+            <button class="site-btn" onclick="selectSite('dodi', this)">DODI</button>
+            <button class="site-btn" onclick="selectSite('elamigos', this)">ElAmigos</button>
+        </div>
+        <span class="section-title" id="titleOriginal">ألعاب الكمبيوتر (أصلية)</span>
+        <div class="site-grid">
+            <button class="site-btn" onclick="selectSite('steam', this)">Steam</button>
+            <button class="site-btn" onclick="selectSite('epic', this)">Epic Games</button>
+        </div>
+        <input type="text" id="gameQuery" class="input-box" placeholder="اكتب اسم اللعبة..." autocomplete="off">
+        <button class="search-btn" id="searchBtn" onclick="executeSearch()">بحث سريع 🚀</button>
+    </div>
+
+    <script>
+        // --- كود الحماية ضد السرقة ---
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) return false;
+        };
+
+        // --- كود وظائف الموقع ---
+        let selectedSite = 'wifi';
+        const translations = {
+            ar: { title: "THE GAME HUB | المحرك الذكي", mobile: "ألعاب وتطبيقات الهاتف (Android)", pc: "ألعاب الكمبيوتر (نسخ مكركة/Repacks)", original: "ألعاب الكمبيوتر (متاجر أصلية)", placeholder: "اكتب اسم اللعبة...", btn: "بحث سريع 🚀", dir: "rtl" },
+            en: { title: "THE GAME HUB | Smart Engine", mobile: "Mobile Games & Apps", pc: "PC Games (Cracked)", original: "PC Games (Official)", placeholder: "Type game name...", btn: "Quick Search 🚀", dir: "ltr" },
+            fr: { title: "THE GAME HUB | Moteur Intelligent", mobile: "Jeux & Apps Mobiles", pc: "Jeux PC (Crackés)", original: "Jeux PC (Officiels)", placeholder: "Tapez le nom...", btn: "Recherche Rapide 🚀", dir: "ltr" }
+        };
+
+        function setLanguage(lang) {
+            const data = translations[lang];
+            document.getElementById('mainHtml').dir = data.dir;
+            document.getElementById('pageTitle').innerText = data.title;
+            document.getElementById('titleMobile').innerText = data.mobile;
+            document.getElementById('titlePC').innerText = data.pc;
+            document.getElementById('titleOriginal').innerText = data.original;
+            document.getElementById('gameQuery').placeholder = data.placeholder;
+            document.getElementById('searchBtn').innerText = data.btn;
+        }
+
+        function selectSite(site, btn) {
+            selectedSite = site;
+            document.querySelectorAll('.site-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function executeSearch() {
+            const query = encodeURIComponent(document.getElementById('gameQuery').value.trim());
+            if (!query) return;
+            let url = "";
+            switch(selectedSite) {
+                case 'apkmirror': url = `https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=${query}`; break;
+                case 'rexdl': url = `https://rexdl.com/?s=${query}`; break;
+                case 'uptodown': url = `https://ar.uptodown.com/android/search?query=${query}`; break;
+                case 'wifi': url = `https://www.wifi4games.com/search/${query}`; break;
+                case 'fitgirl': url = `https://fitgirl-repacks.site/?s=${query}`; break;
+                case 'dodi': url = `https://dodi-repacks.site/?s=${query}`; break;
+                case 'elamigos': url = `https://www.google.com/search?q=site:elamigos.site+${query}`; break;
+                case 'steam': url = `https://store.steampowered.com/search/?term=${query}`; break;
+                case 'epic': url = `https://store.epicgames.com/browse?q=${query}`; break;
+            }
+            window.open(url, '_blank');
+        }
+
+        document.getElementById("gameQuery").addEventListener("keypress", (e) => { if (e.key === "Enter") executeSearch(); });
+    </script>
+</body>
+</html>
